@@ -14,8 +14,15 @@ const app = express();
 app.use(express.json());
 app.use(morgan('dev'));
 
-const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
-app.use(cors({ origin: FRONTEND_ORIGIN, credentials: true }));
+app.use(cors({
+  origin: [
+    "http://localhost:5173",
+    "https://realtime-collaborative-notes-app-frontend.onrender.com"
+  ],
+  credentials: true,
+  methods: "GET,POST,PUT,DELETE",
+  allowedHeaders: "Content-Type,Authorization"
+}));
 
 app.use('/api/notes', noteRoutes);
 
@@ -26,8 +33,15 @@ const PORT = process.env.PORT || 4000;
 async function start() {
   await connectDB(process.env.MONGO_URI);
   const httpServer = createServer(app);
+  
   const io = new Server(httpServer, {
-    cors: { origin: FRONTEND_ORIGIN, methods: ['GET', 'POST'] },
+    cors: {
+      origin: [
+        "http://localhost:5173",
+        "https://realtime-collaborative-notes-app-frontend.onrender.com"
+      ],
+      methods: ["GET", "POST"]
+    }
   });
 
   registerNoteSocket(io);
